@@ -19,10 +19,15 @@
 <meta property="og:url" content="https://playground.deeeen.xyz/">
 <meta property="og:image" content="https://playground.deeeen.xyz/og.jpg">
 <link rel="stylesheet" href="hub.css">
+<style>
+.blink{display:inline-block;width:.5em;height:.5em;margin-left:.4em;vertical-align:.08em;border-radius:50%;background:currentColor;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.15;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none;opacity:1;transform:none}}
+</style>
 </head>
 <body class="has-lobby">
 <header class="site-header">
-  <h1 class="site-title"><a href="https://deeeen.xyz/">Deen’s Digital Plot ✿</a></h1>
+  <h1 class="site-title"><a href="https://deeeen.xyz/">Deen’s Digital Plot <span class="blink" aria-hidden="true"></span></a></h1>
   <div class="site-header-actions">
     <a class="home-btn" href="https://deeeen.xyz/" aria-label="Home, deeeen.xyz" title="Home">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 8.1 L8 2.8 L13.8 8.1"/><path d="M4 7.4 V13.2 H12 V7.4"/></svg>
