@@ -96,7 +96,7 @@
     if ((e.key || '').toLowerCase() === 'c') R.btns.clear.click();
   });
 
-  Room.useTilt();
+  if (Room.useTilt) Room.useTilt();
 
   /* a few seeds so the first screen isn't empty */
   setTimeout(function () { if (!touched) { emit(S.w * 0.3, S.h * 0.4, 18); emit(S.w * 0.7, S.h * 0.55, 18); } }, 400);

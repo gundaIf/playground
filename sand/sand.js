@@ -84,8 +84,8 @@
   });
 
   /* phones: tilt pours sideways, a shake clears the box */
-  Room.useTilt();
-  Room.onShake(function () { grid.fill(0); });
+  if (Room.useTilt) Room.useTilt();
+  if (Room.onShake) Room.onShake(function () { grid.fill(0); });
 
   function step() {
     tick++;
