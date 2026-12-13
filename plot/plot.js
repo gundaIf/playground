@@ -10,8 +10,8 @@
     ]
   });
   var ctx = R.ctx, S = R.stage;
-  Room.useTilt();
-  Room.onShake(function () { plants = []; });
+  if (Room.useTilt) Room.useTilt();
+  if (Room.onShake) Room.onShake(function () { plants = []; });
 
   var plants = [], t = 0, wind = 0, lastX = null, touched = false;
   var GROW = 4.5; /* seconds from seed to flower */
