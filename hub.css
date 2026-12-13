@@ -101,3 +101,24 @@ body.room{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ---- postcard sheet ---- */
+.card-sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:var(--space-24);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.card-inner{display:flex;flex-direction:column;gap:var(--space-8);max-width:min(100%,900px)}
+.card-inner img{display:block;max-width:100%;max-height:calc(100vh - 8rem);max-height:calc(100dvh - 8rem);height:auto;border:1px solid var(--line);animation:card-in .35s ease}
+@keyframes card-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card-actions{display:flex;gap:1rem;font-size:13px}
+.card-actions button{appearance:none;background:none;border:0;padding:5px 0;margin:0;font:inherit;color:var(--muted);cursor:pointer}
+.card-actions button:hover{color:var(--ink)}
+.card-actions button:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.card-actions .spacer{flex:1}
+.card-actions button[hidden]{display:none}
+
+/* ---- lobby memory ---- */
+.lobby2 .progress{margin:.35rem 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.6em}
+.node:not(.seen) svg{color:var(--muted)}
+.node:not(.seen) .name{color:var(--muted);font-weight:400}
+.node:not(.seen):hover svg,.node:not(.seen):hover .name,.node:not(.seen):focus-visible svg,.node:not(.seen):focus-visible .name{color:var(--ink)}
+.node.secret{animation:secret-in 1.6s ease both}
+.node.secret[hidden]{display:none}
+@keyframes secret-in{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}

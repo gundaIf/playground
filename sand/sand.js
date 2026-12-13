@@ -21,7 +21,7 @@
     }).concat([
       { id: 'rain', label: 'rain', fn: function () { rain = !rain; sync(); } },
       { id: 'clear', label: 'clear', fn: function () { grid.fill(0); } },
-      { id: 'save', label: 'save', fn: function () { Room.savePNG(R.canvas, 'sand'); } }
+      { id: 'save', label: 'save', fn: function () { Room.postcard(R.canvas, 'sand'); } }
     ])
   });
   var ctx = R.ctx, S = R.stage;
@@ -83,8 +83,13 @@
     if (k === 'c') grid.fill(0);
   });
 
+  /* phones: tilt pours sideways, a shake clears the box */
+  Room.useTilt();
+  Room.onShake(function () { grid.fill(0); });
+
   function step() {
     tick++;
+    var tx = Room.tilt.x, tdir = tx > 0 ? 1 : -1, tmag = Math.abs(tx) < 0.12 ? 0 : Math.abs(tx);
     var leftFirst = (tick & 1) === 0;
     for (var y = gh - 2; y >= 0; y--) {
       var ltr = leftFirst ? (y & 1) === 0 : (y & 1) === 1;
@@ -95,16 +100,23 @@
         var b = i + gw, below = grid[b];
         if (below === 0) { grid[b] = m; grid[i] = 0; continue; }
         if (m === 1 && below === 2) { grid[b] = 1; grid[i] = 2; continue; }
-        var d = Math.random() < 0.5 ? -1 : 1;
+        var d = Math.random() < 0.5 + tmag * 0.5 ? tdir : -tdir;
+        if (!tmag) d = Math.random() < 0.5 ? -1 : 1;
         for (var t = 0; t < 2; t++, d = -d) {
+          if (t === 1 && tmag > 0.5 && d !== tdir) break; /* steep tilt: nothing climbs uphill */
           var nx = x + d;
           if (nx < 0 || nx >= gw) continue;
           if (grid[b + d] === 0 && grid[i + d] === 0) { grid[b + d] = m; grid[i] = 0; break; }
           if (m === 1 && grid[b + d] === 2 && grid[i + d] !== 3) { grid[b + d] = 1; grid[i] = 2; break; }
         }
+        if (m === 1 && grid[i] === 1 && tmag > 0.35 && Math.random() < tmag * 0.35) {
+          /* on a steep tilt, resting sand slides along the surface */
+          var nx2 = x + tdir;
+          if (nx2 >= 0 && nx2 < gw && grid[i + tdir] === 0) { grid[i + tdir] = 1; grid[i] = 0; continue; }
+        }
         if (m === 2 && grid[i] === 2) {
-          /* water spreads sideways */
-          d = Math.random() < 0.5 ? -1 : 1;
+          /* water spreads sideways, downhill when the phone tilts */
+          d = tmag ? (Math.random() < 0.5 + tmag * 0.5 ? tdir : -tdir) : (Math.random() < 0.5 ? -1 : 1);
           for (var reach = 0; reach < 3; reach++) {
             var sx = x + d * (reach + 1);
             if (sx < 0 || sx >= gw || grid[y * gw + sx] !== 0) break;

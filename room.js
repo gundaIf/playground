@@ -53,9 +53,142 @@
 
     onResize: function (fn) { cbs.push(fn); },
 
+    /* ---------- the lobby remembers which rooms you've been in ---------- */
+    VISITED_KEY: 'playground-visited',
+    visited: function () {
+      try { var v = JSON.parse(localStorage.getItem(Room.VISITED_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    },
+    markVisited: function (name) {
+      var v = Room.visited();
+      if (v.indexOf(name) < 0) { v.push(name); try { localStorage.setItem(Room.VISITED_KEY, JSON.stringify(v)); } catch (e) {} }
+    },
+
+    /* ---------- postcards ----------
+       src: a canvas the size of the stage (device pixels), or a function returning one.
+       Crops to the play area, frames it on paper with the room name, date and address,
+       then shows it over the room with save / share / close. */
+    postcard: function (src, name) {
+      var c = typeof src === 'function' ? src() : src;
+      var dpr = stage.dpr;
+      var top = stage.header ? Math.ceil(stage.header.getBoundingClientRect().bottom) + 4 : 0;
+      var bottom = stage.playH;
+      var sx = 0, sy = top * dpr, sw = c.width, sh = Math.max(40, (bottom - top)) * dpr;
+
+      var maxW = 1400, scale = Math.min(1, maxW / sw);
+      var iw = Math.round(sw * scale), ih = Math.round(sh * scale);
+      var pad = Math.round(Math.max(36, iw * 0.05)), capH = Math.round(pad * 2.1);
+      var out = document.createElement('canvas');
+      out.width = iw + pad * 2; out.height = ih + pad + capH;
+      var o = out.getContext('2d');
+      var css = getComputedStyle(document.documentElement);
+      var paper = css.getPropertyValue('--paper').trim() || '#fafaf7';
+      var ink = css.getPropertyValue('--ink').trim() || '#111111';
+      var muted = css.getPropertyValue('--muted').trim() || '#8a8a85';
+      var line = css.getPropertyValue('--line').trim() || 'rgba(0,0,0,.12)';
+      o.fillStyle = paper; o.fillRect(0, 0, out.width, out.height);
+      o.drawImage(c, sx, sy, sw, sh, pad, pad, iw, ih);
+      o.strokeStyle = line; o.lineWidth = Math.max(1, Math.round(iw / 900));
+      o.strokeRect(pad + 0.5, pad + 0.5, iw - 1, ih - 1);
+
+      var fs = Math.round(pad * 0.5), sans = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+      var y1 = pad + ih + Math.round(pad * 0.95);
+      o.textBaseline = 'alphabetic';
+      o.fillStyle = ink; o.font = '500 ' + fs + 'px ' + sans; o.textAlign = 'left';
+      o.fillText(name, pad, y1);
+      var d = new Date(), M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      o.fillStyle = muted; o.font = '400 ' + fs + 'px ' + sans; o.textAlign = 'right';
+      o.fillText(d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear(), pad + iw, y1);
+      o.font = '400 ' + Math.round(fs * 0.72) + 'px ' + sans; o.textAlign = 'left';
+      o.fillText('playground.deeeen.xyz', pad, y1 + Math.round(fs * 1.25));
+
+      Room.showCard(out, name);
+    },
+
+    showCard: function (card, name) {
+      var old = document.querySelector('.card-sheet'); if (old) old.remove();
+      var sheet = h('<div class="card-sheet" role="dialog" aria-label="postcard"><div class="card-inner">' +
+        '<img alt=""><div class="card-actions"><button type="button" data-a="save">save image</button>' +
+        '<button type="button" data-a="share" hidden>share</button><span class="spacer"></span>' +
+        '<button type="button" data-a="close">close</button></div></div></div>');
+      var img = sheet.querySelector('img');
+      img.alt = 'postcard from ' + name;
+      img.src = card.toDataURL('image/png');
+      var stamp = new Date().toISOString().slice(0, 10);
+      var fname = 'playground-' + name + '-' + stamp + '.png';
+      function close() { sheet.remove(); }
+      sheet.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (e.target === sheet) close(); });
+      /* keep room shortcuts (space, letters) from firing behind the card */
+      sheet.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });
+      sheet.querySelector('[data-a=close]').addEventListener('click', close);
+      sheet.querySelector('[data-a=save]').addEventListener('click', function () { Room.savePNG(card, name, fname); });
+      var shareBtn = sheet.querySelector('[data-a=share]');
+      card.toBlob(function (blob) {
+        if (!blob || !navigator.canShare) return;
+        var file = new File([blob], fname, { type: 'image/png' });
+        if (!navigator.canShare({ files: [file] })) return;
+        shareBtn.hidden = false;
+        shareBtn.addEventListener('click', function () {
+          navigator.share({ files: [file], title: name + ' · playground', text: 'made in playground.deeeen.xyz' })['catch'](function () {});
+        });
+      });
+      document.body.appendChild(sheet);
+      sheet.querySelector('[data-a=close]').focus();
+    },
+
+    /* ---------- tilt and shake (phones) ----------
+       Room.tilt.x: -1 (left) … 1 (right), Room.tilt.y: -1 (tipped away) … 1 (toward you). 0 on desktops. */
+    tilt: { x: 0, y: 0, live: false },
+    _shakes: [],
+    onShake: function (fn) { Room._shakes.push(fn); Room._listenMotion(); },
+    useTilt: function () { Room._listenMotion(); },
+    _motionOn: false,
+    _listenMotion: function () {
+      if (Room._motionOn) return;
+      Room._motionOn = true;
+      if (!('DeviceOrientationEvent' in global)) return;
+      function attach() {
+        global.addEventListener('deviceorientation', function (e) {
+          if (e.gamma == null || e.beta == null) return;
+          var portrait = !global.screen.orientation || /portrait/.test(global.screen.orientation.type);
+          var gx = portrait ? e.gamma : e.beta, gy = portrait ? e.beta - 40 : -e.gamma;
+          if (global.screen.orientation && global.screen.orientation.angle === 270) gx = -gx;
+          Room.tilt.x = Math.max(-1, Math.min(1, gx / 35));
+          Room.tilt.y = Math.max(-1, Math.min(1, gy / 35));
+          Room.tilt.live = true;
+        });
+        var lastShake = 0, prevMag = null;
+        global.addEventListener('devicemotion', function (e) {
+          var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+          var mag = Math.hypot(a.x, a.y, a.z);
+          if (prevMag != null && Math.abs(mag - prevMag) > 18) {
+            var now = Date.now();
+            if (now - lastShake > 1200) { lastShake = now; Room._shakes.forEach(function (fn) { fn(); }); }
+          }
+          prevMag = mag;
+        });
+      }
+      var D = global.DeviceOrientationEvent;
+      if (typeof D.requestPermission === 'function') {
+        /* iOS asks once, and only from a tap */
+        var ask = function () {
+          document.removeEventListener('pointerup', ask);
+          D.requestPermission().then(function (r) { if (r === 'granted') attach(); })['catch'](function () {});
+          if (global.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+            DeviceMotionEvent.requestPermission()['catch'](function () {});
+          }
+        };
+        document.addEventListener('pointerup', ask);
+      } else {
+        attach();
+      }
+    },
+
+
     /* o: { name, hint, actions: [{ id, label, title, fn(btn) }] } */
     mount: function (o) {
       document.title = o.name + ' · playground';
+      Room.markVisited(o.name);
       var coarse = global.matchMedia('(pointer: coarse)').matches;
       if (coarse && o.touchHint) o.hint = o.touchHint;
       Room.coarse = coarse;
@@ -67,6 +200,7 @@
         '<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode"></button></nav>' +
         '</header>');
       document.body.appendChild(header);
+      stage.header = header;
       header.querySelector('#theme-toggle').addEventListener('click', Sky.toggleTheme);
 
       var canvas = h('<canvas id="stage" class="touch"></canvas>');
@@ -141,14 +275,14 @@
       })(last);
     },
 
-    savePNG: function (canvas, name) {
+    savePNG: function (canvas, name, fname) {
       canvas.toBlob(function (blob) {
         if (!blob) return;
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         var stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
         a.href = url;
-        a.download = 'playground-' + name + '-' + stamp + '.png';
+        a.download = fname || ('playground-' + name + '-' + stamp + '.png');
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       });

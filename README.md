@@ -15,6 +15,9 @@ Live at [playground.deeeen.xyz](https://playground.deeeen.xyz/).
 | `/flow/` | Hold to release ink into an invisible wind. Space re-rolls the wind. Save the print. |
 | `/type/` | Write across the top, watch the words fall into a heap, sweep your hand through it. Works with any script. |
 | `/dusk/` | Fireflies that drift together and slowly blink in sync. Thunder resets them. |
+| `/plot/` | Hidden. Shows up in the lobby once you've been in all six rooms. Plant on the ground, they branch and flower and ring once. Move (or tilt) for wind. |
+
+The lobby remembers which rooms you've been in (`localStorage` key `playground-visited`): visited rooms are drawn in ink, the lines between them stay drawn, and a counter shows how many of six. `save` in sand, flow, type and plot makes a postcard (the room framed on paper with its name, the date and the address) with save image / share. On phones, tilting pours sand and water sideways and bends the wind in flow and plot; shaking clears sand and plot.
 
 `/rain/`, `/marks/`, `/listen/` are gone and redirect to the lobby. The sky score from `/listen/` now lives in the lobby (`score.js`).
 
