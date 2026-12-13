@@ -32,30 +32,35 @@
 <main class="lobby2">
   <h1>playground</h1>
   <p class="lede">a few rooms. pick one.</p>
+  <p class="progress" id="progress" aria-live="polite"></p>
   <nav class="nodes" aria-label="rooms">
-    <a class="node" href="/field/" style="--x:20;--y:30">
+    <a class="node" href="/field/" data-room="field" style="--x:20;--y:30">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="4"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="19" stroke-dasharray="2 4"/></svg>
       <span class="name">field</span><span class="why">draw sound</span>
     </a>
-    <a class="node" href="/strings/" style="--x:52;--y:22">
+    <a class="node" href="/strings/" data-room="strings" style="--x:52;--y:22">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12H44"/><path d="M4 21 Q 24 31 44 21"/><path d="M4 30H44"/><path d="M4 39H44"/></svg>
       <span class="name">strings</span><span class="why">pluck the sky</span>
     </a>
-    <a class="node" href="/sand/" style="--x:79;--y:40">
+    <a class="node" href="/sand/" data-room="sand" style="--x:79;--y:40">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="2.2"/><circle cx="18" cy="22" r="2.2"/><circle cx="30" cy="22" r="2.2"/><circle cx="12" cy="33" r="2.2"/><circle cx="24" cy="33" r="2.2"/><circle cx="36" cy="33" r="2.2"/><path d="M4 43H44"/></svg>
       <span class="name">sand</span><span class="why">pour, dam, flood</span>
     </a>
-    <a class="node" href="/flow/" style="--x:42;--y:55">
+    <a class="node" href="/flow/" data-room="flow" style="--x:42;--y:55">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14 C 18 4, 30 24, 44 12"/><path d="M4 26 C 18 16, 30 36, 44 24"/><path d="M4 38 C 18 28, 30 48, 44 36"/></svg>
       <span class="name">flow</span><span class="why">ink on invisible wind</span>
     </a>
-    <a class="node" href="/type/" style="--x:14;--y:72">
+    <a class="node" href="/type/" data-room="type" style="--x:14;--y:72">
       <svg viewBox="0 0 48 48" aria-hidden="true"><text x="9" y="22" font-size="17" transform="rotate(-12 9 22)">a</text><text x="24" y="19" font-size="17" transform="rotate(8 24 19)">k</text><text x="17" y="40" font-size="17" transform="rotate(-4 17 40)">o</text><text x="32" y="40" font-size="17" transform="rotate(14 32 40)">i</text></svg>
       <span class="name">type</span><span class="why">words fall apart</span>
     </a>
-    <a class="node" href="/dusk/" style="--x:70;--y:74">
+    <a class="node" href="/dusk/" data-room="dusk" style="--x:70;--y:74">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="14" r="1.6"/><circle cx="33" cy="9" r="1.6"/><circle cx="24" cy="26" r="3.4"/><circle cx="24" cy="26" r="9" stroke-dasharray="1.5 3.5"/><circle cx="9" cy="37" r="1.6"/><circle cx="39" cy="35" r="1.6"/></svg>
       <span class="name">dusk</span><span class="why">fireflies in sync</span>
+    </a>
+    <a class="node secret" href="/plot/" style="--x:88;--y:16" hidden data-room="plot">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V22"/><path d="M24 30 C 18 28, 14 22, 14 16"/><path d="M24 26 C 30 24, 34 18, 34 12"/><circle cx="14" cy="13" r="2.4"/><circle cx="34" cy="9.5" r="2.4"/><circle cx="24" cy="18.5" r="2.4"/><path d="M8 44H40"/></svg>
+      <span class="name">plot</span><span class="why">you found the garden</span>
     </a>
   </nav>
 </main>

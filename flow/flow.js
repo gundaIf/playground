@@ -46,7 +46,7 @@
     o.fillStyle = Room.rgb(Room.bgRGB());
     o.fillRect(0, 0, out.width, out.height);
     o.drawImage(plate, 0, 0);
-    Room.savePNG(out, 'flow');
+    Room.postcard(out, 'flow');
   }
 
   /* small value noise */
@@ -67,6 +67,12 @@
     if (Sky.season() === 'monsoon') { /* the wind leans downward when it rains */
       var k = Sky.storm() ? 0.55 : 0.32;
       a = Math.atan2(Math.sin(a) * (1 - k) + k, Math.cos(a) * (1 - k) + 0.08);
+    }
+    /* phones: tilt bends the wind the way the screen leans */
+    var tx = Room.tilt.x, ty = Room.tilt.y, tm = Math.min(1, Math.hypot(tx, ty));
+    if (tm > 0.12) {
+      var w = tm * 0.7;
+      a = Math.atan2(Math.sin(a) * (1 - w) + ty * w, Math.cos(a) * (1 - w) + tx * w);
     }
     return a;
   }
@@ -89,6 +95,8 @@
     if (e.key === ' ') { seed = Math.random() * 1000; e.preventDefault(); }
     if ((e.key || '').toLowerCase() === 'c') R.btns.clear.click();
   });
+
+  Room.useTilt();
 
   /* a few seeds so the first screen isn't empty */
   setTimeout(function () { if (!touched) { emit(S.w * 0.3, S.h * 0.4, 18); emit(S.w * 0.7, S.h * 0.55, 18); } }, 400);

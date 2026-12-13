@@ -8,11 +8,30 @@
   var narrow = window.matchMedia('(max-width: 720px)');
   var W = 0, H = 0, DPR = 1;
   var drops = [];
-  var nodes = [].slice.call(document.querySelectorAll('.node')).map(function (el, i) {
+  /* which rooms has this visitor been in? (written by room.js and field) */
+  var ROOMS = ['field', 'strings', 'sand', 'flow', 'type', 'dusk'];
+  var seen = [];
+  try { seen = JSON.parse(localStorage.getItem('playground-visited') || '[]'); } catch (e) {}
+  if (!Array.isArray(seen)) seen = [];
+  var count = ROOMS.filter(function (r) { return seen.indexOf(r) >= 0; }).length;
+  var secret = document.querySelector('.node.secret');
+  if (secret && count === ROOMS.length) secret.hidden = false;
+  [].forEach.call(document.querySelectorAll('.node'), function (el) {
+    if (seen.indexOf(el.getAttribute('data-room')) >= 0) el.classList.add('seen');
+  });
+  var prog = document.getElementById('progress');
+  if (prog) {
+    prog.textContent = count === 0 ? '' :
+      count < ROOMS.length ? count + ' of ' + ROOMS.length + ' rooms visited' :
+      (seen.indexOf('plot') >= 0 ? 'all rooms visited. the garden is yours.' : 'all six. something opened up.');
+  }
+
+  var nodes = [].slice.call(document.querySelectorAll('.node:not([hidden])')).map(function (el, i) {
     return { el: el, fx: +el.style.getPropertyValue('--x') / 100, fy: +el.style.getPropertyValue('--y') / 100,
-             ox: 0, oy: 0, vx: 0, vy: 0, ph: i * 1.7, x: 0, y: 0 };
+             ox: 0, oy: 0, vx: 0, vy: 0, ph: i * 1.7, x: 0, y: 0, seen: el.classList.contains('seen') };
   });
   var EDGES = [[0,1],[1,2],[2,5],[5,3],[3,4],[4,0],[0,3],[1,3],[3,2]];
+  if (nodes.length > 6) EDGES.push([6,1],[6,2]);
   var ptr = { x: -999, y: -999 };
   var container = document.querySelector('.nodes');
 
@@ -85,7 +104,9 @@
         var a = nodes[e[0]], b = nodes[e[1]];
         var near = ptr.x > -900 ? Math.max(0, 1 - distToSeg(ptr.x, ptr.y, a.x, a.y, b.x, b.y) / 150) : 0;
         var mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.08, my = (a.y + b.y) / 2 - (b.x - a.x) * 0.08;
-        ctx.strokeStyle = 'rgba(' + ink + ',' + (0.07 + near * 0.35).toFixed(3) + ')';
+        /* a line between two rooms you've been in stays drawn */
+        var lit = a.seen && b.seen ? 0.3 : 0.07;
+        ctx.strokeStyle = 'rgba(' + ink + ',' + Math.min(0.6, lit + near * 0.35).toFixed(3) + ')';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.stroke();
       });
@@ -94,3 +115,5 @@
   }
   requestAnimationFrame(frame);
 })();
+/* coming back with the browser's back button can show a cached lobby: refresh it so new visits light up */
+window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });

@@ -9,7 +9,7 @@
     name: 'type', hint: 'type. sweep your hand through the pile', touchHint: 'type, then swipe through the pile',
     actions: [
       { id: 'clear', label: 'clear', fn: function () { grid = new Array(cols * rows); fall = []; } },
-      { id: 'save', label: 'save', fn: function () { Room.savePNG(R.canvas, 'type'); } }
+      { id: 'save', label: 'save', fn: function () { Room.postcard(R.canvas, 'type'); } }
     ]
   });
   var ctx = R.ctx, S = R.stage;
