@@ -52,7 +52,7 @@
   function frame(now) {
     var t = (now - t0) / 1000;
     ctx.clearRect(0, 0, W, H);
-    var ink = (window.Sky && Sky.ink()) || '28, 31, 38';
+    var ink = (window.Sky && Sky.ink()) || '17, 17, 17';
     var rainy = window.Sky && Sky.season() === 'monsoon';
 
     for (var i = 0; i < drops.length; i++) {

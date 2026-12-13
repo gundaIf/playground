@@ -18,8 +18,9 @@ try { chosen = localStorage.getItem(THEME_KEY); } catch (err) {}
 if (chosen !== 'light' && chosen !== 'dark') chosen = null;
 var light = chosen ? chosen === 'light' : lightQuery.matches;
 
-function bgColor() { return light ? '242,239,232' : '11,14,19'; }
-function inkColor() { return light ? '28,31,38' : '232,226,214'; }
+/* paper and ink from the design system, as r,g,b */
+function bgColor() { return light ? '250,250,247' : '20,20,19'; }
+function inkColor() { return light ? '17,17,17' : '234,234,229'; }
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);

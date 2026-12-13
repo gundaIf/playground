@@ -23,8 +23,8 @@ The old full-page instrument lives at `/field/`. Its engine is `audio.js`, `play
 ## Adding a room
 
 1. `mkdir yourroom`, copy any of the new rooms' `index.html` (it loads `sky.js`, `room.js`, `yourroom.js`).
-2. In `yourroom.js`, call `Room.mount({ name, hint, actions })`. You get the header, a full-bleed canvas, the bottom bar and theme toggle for free.
-3. Use `Room.loop`, `Room.pointer`, `Room.inkRGB()` / `Room.bgRGB()`, `Sky.season()` / `Sky.storm()` so it follows theme and weather.
+2. In `yourroom.js`, call `Room.mount({ name, hint, actions })`. You get the Deen’s Plot header, a full-bleed canvas, the bottom bar and the pill theme toggle for free. Colours come from the design system tokens in `hub.css` (paper, ink, muted, line), in light and dark.
+3. Use `Room.loop`, `Room.pointer`, `Room.inkRGB()` / `Room.bgRGB()` so it follows the theme. `Sky.season()` / `Sky.storm()` still read the Bangalore weather for behaviour (rain, scales, thunder); the weather no longer changes the colours.
 4. Add an `<a class="node" style="--x:..;--y:..">` to `index.html` (x/y are percentages) with a small SVG glyph.
 
 ## Field keys

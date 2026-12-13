@@ -139,7 +139,7 @@
     var bg = Room.bgRGB(), ink = Room.inkRGB();
     ctx.fillStyle = Room.rgb(bg);
     ctx.fillRect(0, 0, S.w, S.h);
-    ctx.font = '17px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    ctx.font = '17px "Helvetica Neue", Helvetica, Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
     var alpha = flush ? flush / 60 : 1;
