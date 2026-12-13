@@ -1,4 +1,6 @@
-/* Shared Bangalore sky. Sets data-season and data-theme, fires weatherchange. */
+/* Shared Bangalore sky. Sets data-theme for colour, and data-season / data-storm
+   for how the rooms behave (rain in sand, minor strings, thunder at dusk).
+   The weather no longer changes the palette: colours come from the design system. */
 (function (global) {
   var root = document.documentElement;
   var KEY_THEME = 'playground-theme';
@@ -17,10 +19,6 @@
     if (storm) root.setAttribute('data-storm', 'true');
     else root.removeAttribute('data-storm');
     try { global.dispatchEvent(new CustomEvent('weatherchange')); } catch (e) {}
-    var word = document.getElementById('sky-word');
-    if (word) {
-      word.textContent = season === 'monsoon' ? (storm ? 'storm' : 'grey') : 'clear skies';
-    }
   }
 
   function codeToSeason(code) {
@@ -73,7 +71,7 @@
     season: function () { return root.getAttribute('data-season') || 'clear'; },
     storm: function () { return root.getAttribute('data-storm') === 'true'; },
     toggleTheme: toggleTheme,
-    ink: function () { return getComputedStyle(root).getPropertyValue('--ink').trim() || '28, 31, 38'; },
-    bg: function () { return getComputedStyle(root).getPropertyValue('--bg').trim(); }
+    ink: function () { return getComputedStyle(root).getPropertyValue('--ink-rgb').trim() || '17, 17, 17'; },
+    bg: function () { return getComputedStyle(root).getPropertyValue('--paper').trim() || '#fafaf7'; }
   };
 })(window);

@@ -253,8 +253,6 @@ function applyTheme() {
   var mode = chosen || (lightQuery.matches ? 'light' : 'dark');
   light = mode === 'light';
   document.documentElement.setAttribute('data-theme', mode);
-  themeBtn.textContent = light ? 'dark' : 'light';
-  themeBtn.setAttribute('aria-label', 'switch to ' + themeBtn.textContent + ' mode');
   if (W && H) {
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = 'rgb(' + bgColor() + ')';

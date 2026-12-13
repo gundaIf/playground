@@ -16,7 +16,7 @@
     m = /^#([0-9a-f]{3})$/i.exec(s);
     if (m) return m[1].split('').map(function (c) { return parseInt(c + c, 16); });
     m = s.match(/\d+/g);
-    return m ? m.slice(0, 3).map(Number) : [242, 239, 232];
+    return m ? m.slice(0, 3).map(Number) : [250, 250, 247];
   }
 
   var cbs = [];
@@ -62,13 +62,10 @@
 
       var header = h(
         '<header class="site-header">' +
-        '<h1 class="site-title"><a href="' + HOME + '">Deen’s Digital Plot ✿</a></h1>' +
-        '<div class="site-header-actions">' +
-        '<a class="home-btn" href="' + HOME + '" aria-label="Home, deeeen.xyz" title="Home">' +
-        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 8.1 L8 2.8 L13.8 8.1"/><path d="M4 7.4 V13.2 H12 V7.4"/></svg></a>' +
-        '<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">' +
-        '<span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span></button>' +
-        '</div></header>');
+        '<h1 class="site-title"><a href="' + HOME + '">Deen’s Plot <span class="blink" aria-hidden="true"></span></a></h1>' +
+        '<nav class="site-nav"><a href="' + HOME + '">Home</a>' +
+        '<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode"></button></nav>' +
+        '</header>');
       document.body.appendChild(header);
       header.querySelector('#theme-toggle').addEventListener('click', Sky.toggleTheme);
 
@@ -78,7 +75,7 @@
       stage.ctx = canvas.getContext('2d');
 
       document.body.classList.add('room');
-      var bar = h('<div class="bar"><a class="back" href="/" aria-label="playground, all rooms"><span class="back-glyph" aria-hidden="true">\u2039</span><span class="back-text">playground</span></a><span id="hint"></span><span class="spacer"></span></div>');
+      var bar = h('<div class="bar"><a class="back" href="/" aria-label="playground, all rooms"><span class="back-glyph" aria-hidden="true">\u2190</span><span class="back-text">\u2190 all rooms</span></a><span id="hint"></span><span class="spacer"></span></div>');
       document.body.appendChild(bar);
       stage.bar = bar;
       var hint = bar.querySelector('#hint');
